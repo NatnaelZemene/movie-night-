@@ -12,13 +12,13 @@ Local Vite preview stores demo sign-ups and votes in that browser. Production us
 
 ## Cloudflare setup
 
-- Pages project: `uog-movie-night`
+- Pages project: `movie-night` (connected to GitHub `main`; a push to `main` deploys the live site)
 - D1 database: `uog-movie-night-db`
 - Pages Function binding: `DB`
 - D1 schema: `cloudflare/d1/schema.sql`
 - Function source: `cloudflare/pages-worker.js`
 
-The build copies the Pages Function to `dist/_worker.js`. The checked-in `wrangler.toml` records the Pages project and D1 binding for future deployments. The live Pages project also has the production `DB` binding configured.
+The build copies the Pages Function to `dist/_worker.js`. Project settings live in the Cloudflare dashboard, not in a `wrangler.toml` file: build command `npm run build`, output directory `dist`, the `DB` binding, and the `ADMIN_USERNAME` / `ADMIN_PASSWORD` variables. Do not add a `wrangler.toml` to the repo, because Cloudflare would then ignore the dashboard variables.
 
 ## Data and one-time limits
 
