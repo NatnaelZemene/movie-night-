@@ -1,0 +1,14 @@
+English movie poster images in this folder:
+- social-network.png — provided by the project owner
+- imitation-game.png — provided by the project owner
+- the-martian.jpg — Moviebuff: https://www.moviebuff.com/the-martian
+- mitchells-machines.jpg — Fandango: https://www.fandango.com/the-mitchells-vs-the-machines-2021-224637/movie-photos-posters
+- hidden-figures.jpg — Cinema Clock: https://www.cinemaclock.com/movies/hidden-figures-2017
+
+Amharic movie poster images:
+- yewendoch-guday.jpg — original theatrical poster via Wikipedia: https://en.wikipedia.org/wiki/Yewendoch_Guday
+- balageru.jpg — still/thumbnail from the Balageru trailer listed by Letterboxd: https://letterboxd.com/film/balageru/
+
+Amharic trailer links:
+- Balageru — YouTube trailer: https://www.youtube.com/watch?v=DFjMFJ5HANI
+- Yewendoch Guday — opens YouTube trailer search because a standalone trailer could not be confirmed: https://www.youtube.com/results?search_query=Yewendoch+Guday+trailer
