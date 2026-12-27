@@ -1,0 +1,8 @@
+name = "uog-movie-night"
+pages_build_output_dir = "./dist"
+compatibility_date = "2026-12-18"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "uog-movie-night-db"
+database_id = "33a5ab4c-dd67-479e-a333-24eeccb6221e"
