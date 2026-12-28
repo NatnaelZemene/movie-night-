@@ -192,16 +192,31 @@ async function handleApi(request, env, pathname) {
       return json({ error: 'Choose one of the listed films.' }, 400);
     }
 
+    // One vote per browser. A student can change it: the old vote moves to the new film.
+    const moveVote = async previousMovieId => {
+      if (previousMovieId === movieId) return json({ ok: true, movieId, changed: false });
+      const results = await env.DB.batch([
+        env.DB.prepare('UPDATE movie_votes SET vote_count = MAX(vote_count - 1, 0) WHERE movie_id = ? AND EXISTS (SELECT 1 FROM voter_receipts WHERE voter_key = ? AND movie_id = ?)').bind(previousMovieId, voterKey, previousMovieId),
+        env.DB.prepare('UPDATE movie_votes SET vote_count = vote_count + 1 WHERE movie_id = ? AND EXISTS (SELECT 1 FROM voter_receipts WHERE voter_key = ? AND movie_id = ?)').bind(movieId, voterKey, previousMovieId),
+        env.DB.prepare('UPDATE voter_receipts SET movie_id = ? WHERE voter_key = ? AND movie_id = ?').bind(movieId, voterKey, previousMovieId),
+      ]);
+      return json({ ok: true, movieId, changed: Boolean(results[2]?.meta?.changes) });
+    };
+
+    const existing = await env.DB.prepare('SELECT movie_id FROM voter_receipts WHERE voter_key = ?').bind(voterKey).first();
+    if (existing) return moveVote(existing.movie_id);
+
     try {
       await env.DB.prepare('INSERT INTO voter_receipts (voter_key, movie_id) VALUES (?, ?)').bind(voterKey, movieId).run();
     } catch (error) {
       if (/UNIQUE constraint failed: voter_receipts\.voter_key/i.test(String(error?.message || error))) {
-        return json({ error: 'This browser has already voted.' }, 409);
+        const raced = await env.DB.prepare('SELECT movie_id FROM voter_receipts WHERE voter_key = ?').bind(voterKey).first();
+        if (raced) return moveVote(raced.movie_id);
       }
       throw error;
     }
 
-    return json({ ok: true });
+    return json({ ok: true, movieId, changed: false });
   }
 
   if (pathname.startsWith('/api/')) return json({ error: 'Not found.' }, 404);

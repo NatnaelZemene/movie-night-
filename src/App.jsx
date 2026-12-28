@@ -28,7 +28,8 @@ function App() {
   const [notice, setNotice] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [backendReady, setBackendReady] = useState(!remoteBackend);
-  const [hasVoted, setHasVoted] = useState(() => Boolean(localStorage.getItem(remoteBackend ? 'movie-night-d1-voted' : 'movie-night-voted')));
+  const voteStorageKey = remoteBackend ? 'movie-night-d1-voted' : 'movie-night-voted';
+  const [votedMovieId, setVotedMovieId] = useState(() => { const saved = localStorage.getItem(voteStorageKey); return movies.some(m => m.id === saved) ? saved : ''; });
   const [hasRegistered, setHasRegistered] = useState(() => Boolean(localStorage.getItem(remoteBackend ? 'movie-night-d1-registered' : 'movie-night-registered')) || (!remoteBackend && readLocal().attendees.length > 0));
   const [tab, setTab] = useState('English');
   const [showAll, setShowAll] = useState(false);
@@ -105,7 +106,7 @@ function App() {
         if (!active) return;
         setData(applyRemoteStats(stats));
         const previousEpoch = Number(localStorage.getItem('movie-night-d1-vote-epoch') || 0);
-        if (previousEpoch !== Number(stats.voteEpoch || 0)) { localStorage.removeItem('movie-night-d1-voted'); setHasVoted(false); localStorage.setItem('movie-night-d1-vote-epoch', String(stats.voteEpoch || 0)); }
+        if (previousEpoch !== Number(stats.voteEpoch || 0)) { localStorage.removeItem('movie-night-d1-voted'); setVotedMovieId(''); localStorage.setItem('movie-night-d1-vote-epoch', String(stats.voteEpoch || 0)); }
         setBackendReady(true);
       } catch {
         if (!active) return;
@@ -140,23 +141,18 @@ function App() {
   const leader = movies.reduce((a,m) => (data.votes[m.id] || 0) > (data.votes[a.id] || 0) ? m : a, movies[0]);
   const visibleMovies = useMemo(() => movies.filter(m => tab === 'All' || m.language === tab), [tab]);
   const pick = async movie => {
-    if (hasVoted) { setNotice('You have already voted from this browser.'); return; }
     if (data.votingOpen === false) { setNotice('Voting is currently closed.'); return; }
+    if (votedMovieId === movie.id) { setNotice(`You already voted for ${movie.title}. You can change it to another film any time.`); return; }
+    const changing = Boolean(votedMovieId);
     if (remoteBackend) {
       if (!backendReady) { setNotice('The shared vote counter is reconnecting. Please try again shortly.'); return; }
       try {
         const response = await fetch('/api/vote', { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify({ voterKey, movieId:movie.id }) });
-        if (response.status === 409) {
-          localStorage.setItem('movie-night-d1-voted', 'already-voted');
-          setHasVoted(true);
-          setNotice('This browser has already voted.');
-          return;
-        }
         if (!response.ok) throw new Error('Vote was not saved.');
         localStorage.setItem('movie-night-d1-voted', movie.id);
-        setHasVoted(true);
+        setVotedMovieId(movie.id);
         setData(applyRemoteStats(await loadRemoteStats()));
-        setNotice(`Your pick for ${movie.title} is counted!`);
+        setNotice(changing ? `Your vote moved to ${movie.title}!` : `Your pick for ${movie.title} is counted!`);
       } catch {
         setNotice('Could not save your vote. Please try again.');
         return;
@@ -164,11 +160,13 @@ function App() {
       window.setTimeout(() => setNotice(''), 3500);
       return;
     }
-    const prev = Number(data.votes[movie.id] || 0);
-    const next = { ...data, votes:{ ...data.votes, [movie.id]:prev + 1 } };
+    const votes = { ...data.votes };
+    if (changing) votes[votedMovieId] = Math.max(0, Number(votes[votedMovieId] || 0) - 1);
+    votes[movie.id] = Number(votes[movie.id] || 0) + 1;
+    const next = { ...data, votes };
     setData(next); localStorage.setItem('movie-night-data', JSON.stringify(next));
-    localStorage.setItem('movie-night-voted', movie.id); setHasVoted(true);
-    setNotice(`Your pick for ${movie.title} is counted!`);
+    localStorage.setItem('movie-night-voted', movie.id); setVotedMovieId(movie.id);
+    setNotice(changing ? `Your vote moved to ${movie.title}!` : `Your pick for ${movie.title} is counted!`);
     window.setTimeout(() => setNotice(''), 3500);
   };
   const join = async e => {
@@ -231,9 +229,9 @@ function App() {
       </section>
       <div className="ticker" aria-hidden="true"><div className="ticker-track">{Array.from({length:4},(_,i)=><span key={i}>YOUR NIGHT, YOUR PICK <span className="ticker-star"><Sparkles size={13} strokeWidth={1.7}/></span> MOVIES · SNACKS · FRIENDS <span className="ticker-star"><Sparkles size={13} strokeWidth={1.7}/></span> GONDAR <span className="ticker-star"><Sparkles size={13} strokeWidth={1.7}/></span> YOUR NIGHT, YOUR PICK <span className="ticker-star"><Sparkles size={13} strokeWidth={1.7}/></span></span>)}</div></div>
       <section className="intro section-wrap"><div className="section-kicker">01 / THE IDEA</div><div className="intro-main"><div><h2>Less scrolling.<br/>More <span className="serif-word">screen time.</span></h2></div><div className="intro-aside"><p>This night belongs to the students who show up. Tell us you're coming, choose a film, and the crowd favorite gets the big screen. <b>Easy.</b></p><div className="feature-pills"><span><Users size={14}/> For 4th year students</span><span><Popcorn size={14}/> Snacks included</span></div></div></div><div className="steps"><div className="step"><span className="step-n">01</span><span className="step-icon lime-icon"><Users size={21}/></span><div><h3>Save your spot</h3><p>Tell us you want to come.</p></div></div><div className="step-arrow"><ArrowRight size={20}/></div><div className="step"><span className="step-n">02</span><span className="step-icon orange-icon"><Vote size={21}/></span><div><h3>Pick your film</h3><p>Every student's pick counts.</p></div></div><div className="step-arrow"><ArrowRight size={20}/></div><div className="step"><span className="step-n">03</span><span className="step-icon purple-icon"><Sparkles size={21}/></span><div><h3>Show up & enjoy</h3><p>Big screen. Great snacks.</p></div></div></div></section>
-      <section id="films" className="films-section"><div className="section-wrap"><div className="films-head"><div><div className="section-kicker">02 / THE SHORTLIST</div><h2>What's on<br/><span className="serif-word">your watchlist?</span></h2></div><div className="films-intro"><p>These are the contenders. Tap a card to vote for your favorite—the top pick wins movie night.</p><div className="movie-count"><Film size={16}/> 07 FILMS IN THE RUNNING</div></div></div>
+      <section id="films" className="films-section"><div className="section-wrap"><div className="films-head"><div><div className="section-kicker">02 / THE SHORTLIST</div><h2>What's on<br/><span className="serif-word">your watchlist?</span></h2></div><div className="films-intro"><p>These are the contenders. Tap a card to vote for your favorite—the top pick wins movie night. You can change your vote any time before voting closes.</p><div className="movie-count"><Film size={16}/> 07 FILMS IN THE RUNNING</div></div></div>
       <div className="films-toolbar"><div className={`tabs language-switcher ${filmsVisible?'language-switcher-visible':''}`} role="tablist" aria-label="Choose movie language">{['English','Amharic','All'].map(x=><button key={x} role="tab" aria-selected={tab===x} className={tab===x?'active':''} onClick={()=>setTab(x)}>{x === 'All'?'All films':x}</button>)}</div></div>
-      <div className="movie-grid">{visibleMovies.map((m,i)=><article className="movie-card" key={m.id} style={{'--delay':`${i*55}ms`}}><div className={`poster ${m.color} poster-${m.id}`}><img className="poster-image" src={m.poster || `/posters/${m.id}.jpg`} alt={`${m.title} movie poster`} onError={e=>{e.currentTarget.style.display="none"}}/><div className="poster-topline poster-year"><span>{String(m.year).slice(-2)}</span></div><div className="poster-title">{m.title}</div><span className="poster-local">{m.local || m.genre}</span><span className="poster-index">FRAME / {String(i+1).padStart(2,'0')}</span></div><div className="movie-info"><div className="movie-title-row"><div><h3>{m.title}</h3>{m.local&&<span className="amharic-title">{m.local}</span>}</div><span className="vote-number"><strong>{Number(data.votes[m.id]||0)}</strong><small>VOTES</small></span></div><div className="movie-tags"><span>{m.language}</span><span>{m.genre}</span><span>{m.year}</span></div><p className="movie-blurb">{m.blurb}</p><div className={`movie-actions ${m.trailer?'has-trailer':''}`}><button className="vote-button" disabled={hasVoted||data.votingOpen===false} aria-label={data.votingOpen===false?'Voting is closed':hasVoted?'You have already voted':'Vote for this film'} onClick={()=>pick(m)}>{data.votingOpen===false?'VOTING CLOSED':hasVoted?'VOTE ALREADY CAST':'VOTE FOR THIS FILM'} <ArrowRight size={15}/></button>{m.trailer&&<a className="trailer-button" href={m.trailer} target="_blank" rel="noopener noreferrer"><Play size={14} fill="currentColor"/> {m.trailerLabel || 'WATCH TRAILER'}</a>}</div></div></article>)}</div>
+      <div className="movie-grid">{visibleMovies.map((m,i)=><article className="movie-card" key={m.id} style={{'--delay':`${i*55}ms`}}><div className={`poster ${m.color} poster-${m.id}`}><img className="poster-image" src={m.poster || `/posters/${m.id}.jpg`} alt={`${m.title} movie poster`} onError={e=>{e.currentTarget.style.display="none"}}/><div className="poster-topline poster-year"><span>{String(m.year).slice(-2)}</span></div><div className="poster-title">{m.title}</div><span className="poster-local">{m.local || m.genre}</span><span className="poster-index">FRAME / {String(i+1).padStart(2,'0')}</span></div><div className="movie-info"><div className="movie-title-row"><div><h3>{m.title}</h3>{m.local&&<span className="amharic-title">{m.local}</span>}</div><span className="vote-number"><strong>{Number(data.votes[m.id]||0)}</strong><small>VOTES</small></span></div><div className="movie-tags"><span>{m.language}</span><span>{m.genre}</span><span>{m.year}</span></div><p className="movie-blurb">{m.blurb}</p><div className={`movie-actions ${m.trailer?'has-trailer':''}`}><button className={`vote-button${votedMovieId===m.id?' is-voted':''}`} disabled={data.votingOpen===false} aria-label={data.votingOpen===false?'Voting is closed':votedMovieId===m.id?`You voted for ${m.title}`:votedMovieId?`Change your vote to ${m.title}`:`Vote for ${m.title}`} onClick={()=>pick(m)}>{data.votingOpen===false?'VOTING CLOSED':votedMovieId===m.id?'YOUR VOTE ✓':votedMovieId?'CHANGE VOTE':'VOTE FOR THIS FILM'} {votedMovieId===m.id?<Check size={15}/>:<ArrowRight size={15}/>}</button>{m.trailer&&<a className="trailer-button" href={m.trailer} target="_blank" rel="noopener noreferrer"><Play size={14} fill="currentColor"/> {m.trailerLabel || 'WATCH TRAILER'}</a>}</div></div></article>)}</div>
       <div className="leader-strip"><div className="leader-icon"><Sparkles size={18}/></div><div><span className="leader-label">CURRENT CROWD FAVORITE</span><strong>{totalVotes ? leader.title : 'The first vote is yours'}</strong></div><div className="leader-count">{totalVotes} <span>VOTES</span></div><a href="#join" className="leader-link">MAKE IT COUNT <ArrowRight size={14}/></a></div>
       </div></section>
       <section id="people" className="people-section"><div className="section-wrap people-layout"><div className="people-left"><div className="section-kicker">03 / THE GUEST LIST</div><h2>A good night<br/>starts with <span className="serif-word">you.</span></h2><p>Save your spot and make this the campus plan everyone's talking about.</p><a href="#join" className="button button-dark">SAVE MY SPOT <ArrowRight size={16}/></a><div className="attendee-count"><strong>{String(data.attendees.length).padStart(2,'0')}</strong><span>STUDENTS<br/>ON THE LIST</span></div></div><div className="guest-card"><div className="guest-card-head"><span>THE RSVP LIST</span><span className="guest-live"><i/> LIVE COUNT</span></div><div className="guest-list">{data.attendees.length===0?<div className="empty-guests"><span className="empty-icon"><Users size={16} strokeWidth={1.7}/></span><strong>Your name could be first.</strong><span>Good plans start with one person.</span></div>:data.attendees.slice(0,showAll?12:6).map((a,i)=><div className="guest-row" key={a?.id||i}><span className={`guest-avatar guest-${i%5}`}>{a ? initials(a.name||'Movie fan') : <Users size={15}/>}</span><span className="guest-name">{a?.name || 'UoG student'}</span><span className="guest-dept">{a?.department || 'INFORMATICS'}</span><Check size={16} className="guest-check"/></div>)}</div><div className="guest-payment-note"><Ticket size={16}/><p><strong>Payment details coming soon.</strong> We’ll confirm the amount after we know how many students are interested.</p></div>{data.attendees.length>6&&<button className="show-all" onClick={()=>setShowAll(!showAll)}>{showAll?'SHOW LESS':'SEE ALL '+data.attendees.length+' GUESTS'} <ArrowDown size={14}/></button>}<div className="guest-card-foot"><span>NO PRESSURE. JUST POPCORN.</span><span>UNIVERSITY OF GONDAR · 2026</span></div></div></div></section>
