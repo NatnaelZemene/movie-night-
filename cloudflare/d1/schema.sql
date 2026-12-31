@@ -33,7 +33,7 @@ CREATE TABLE IF NOT EXISTS voter_receipts (
   voter_key TEXT PRIMARY KEY,
   movie_id TEXT NOT NULL CHECK (movie_id IN (
     'social-network', 'imitation-game', 'the-martian', 'mitchells-machines',
-    'hidden-figures', 'yewendoch-guday', 'balageru'
+    'hidden-figures', 'yewendoch-guday', 'balageru', 'adisu-sew'
   )),
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
 );
@@ -41,7 +41,7 @@ CREATE TABLE IF NOT EXISTS voter_receipts (
 CREATE TABLE IF NOT EXISTS movie_votes (
   movie_id TEXT PRIMARY KEY CHECK (movie_id IN (
     'social-network', 'imitation-game', 'the-martian', 'mitchells-machines',
-    'hidden-figures', 'yewendoch-guday', 'balageru'
+    'hidden-figures', 'yewendoch-guday', 'balageru', 'adisu-sew'
   )),
   vote_count INTEGER NOT NULL DEFAULT 0 CHECK (vote_count >= 0)
 );
@@ -53,7 +53,8 @@ INSERT OR IGNORE INTO movie_votes (movie_id, vote_count) VALUES
   ('mitchells-machines', 0),
   ('hidden-figures', 0),
   ('yewendoch-guday', 0),
-  ('balageru', 0);
+  ('balageru', 0),
+  ('adisu-sew', 0);
 
 CREATE TRIGGER IF NOT EXISTS votes_increment_movie_total
 AFTER INSERT ON voter_receipts

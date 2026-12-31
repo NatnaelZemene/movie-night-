@@ -9,6 +9,7 @@ const movies = [
   { id:'hidden-figures', poster:'/posters/hidden-figures.jpg', title:'Hidden Figures', year:2016, language:'English', genre:'Drama · Inspiration', color:'poster-red', blurb:'Brilliant mathematicians take on impossible odds and reach for the stars.', trailer:'https://www.youtube.com/watch?v=5wfrDhgUMGI' },
   { id:'yewendoch-guday', poster:'/posters/yewendoch-guday.jpg', title:'Yewendoch Guday', local:'የወንዶች ጉዳይ', year:2007, language:'Amharic', genre:'Romantic comedy', color:'poster-pink', blurb:'A beloved Ethiopian romantic comedy, full of character and banter.', trailer:'https://www.youtube.com/results?search_query=Yewendoch+Guday+trailer', trailerLabel:'FIND TRAILER' },
   { id:'balageru', poster:'/posters/balageru.jpg', title:'Balageru', local:'ባላገሩ', year:2012, language:'Amharic', genre:'Buddy comedy', color:'poster-green', blurb:'A buddy comedy with an unmistakably Ethiopian point of view.', trailer:'https://www.youtube.com/watch?v=DFjMFJ5HANI' },
+  { id:'adisu-sew', poster:'/posters/adisu-sew.jpg', title:'Adisu Sew', local:'አዲሱ ሰው', year:2021, language:'Amharic', genre:'Feature film', color:'poster-teal', blurb:'A popular Ethiopian film from 2021, in Amharic.', trailer:'https://www.youtube.com/results?search_query=Adisu+Sew+trailer', trailerLabel:'FIND TRAILER' },
 ];
 
 const remoteBackend = import.meta.env.PROD;

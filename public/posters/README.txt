@@ -7,3 +7,4 @@ Add one movie image per file using these exact names. JPG, PNG, or WebP can be u
 - hidden-figures.jpg
 - yewendoch-guday.jpg
 - balageru.jpg
+- adisu-sew.jpg
