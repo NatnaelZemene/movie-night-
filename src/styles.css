@@ -136,4 +136,5 @@
 .vote-prompt-link{display:inline-flex;flex:0 0 auto;align-items:center;gap:8px;padding:11px 15px;border-radius:30px;background:var(--ink);color:#fff;font:700 9px var(--mono);letter-spacing:.05em;transition:.2s}
 .vote-prompt-link:hover{background:#35372f;transform:translateY(-2px)}
 .vote-hint{display:flex;align-items:center;gap:8px;margin:0 0 16px;font:9px var(--mono);letter-spacing:.05em;text-transform:uppercase;color:#63655b}
-.vote-hint-dot{width:7px;height:7px;border-radius:50
+.vote-hint-dot{width:7px;height:7px;border-radius:50%;background:#9cc100;flex:0 0 auto}
+@media(max-width:640px){.vote-prompt{flex-direction:column;align-items:flex-start;gap:10px;padding:12px 13px}}
