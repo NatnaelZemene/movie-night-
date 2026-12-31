@@ -9,8 +9,10 @@ Amharic movie poster images:
 - yewendoch-guday.jpg — original theatrical poster via Wikipedia: https://en.wikipedia.org/wiki/Yewendoch_Guday
 - balageru.jpg — still/thumbnail from the Balageru trailer listed by Letterboxd: https://letterboxd.com/film/balageru/
 - adisu-sew.jpg — poster via TMDB: https://www.themoviedb.org/movie/676871
+- kezkazaw-tornet.jpg — poster via EtMDB: https://etmdb.com/en/movie/130/kezkazaw-tornet
 
 Amharic trailer links:
 - Balageru — YouTube trailer: https://www.youtube.com/watch?v=DFjMFJ5HANI
 - Yewendoch Guday — opens YouTube trailer search because a standalone trailer could not be confirmed: https://www.youtube.com/results?search_query=Yewendoch+Guday+trailer
 - Adisu Sew — opens YouTube trailer search because a standalone trailer could not be confirmed: https://www.youtube.com/results?search_query=Adisu+Sew+trailer
+- Kezkazaw Tornet — YouTube trailer: https://www.youtube.com/watch?v=3ITlLdV1FQE

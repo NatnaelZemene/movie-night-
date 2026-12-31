@@ -8,3 +8,4 @@ Add one movie image per file using these exact names. JPG, PNG, or WebP can be u
 - yewendoch-guday.jpg
 - balageru.jpg
 - adisu-sew.jpg
+- kezkazaw-tornet.jpg

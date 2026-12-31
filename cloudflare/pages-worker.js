@@ -8,6 +8,7 @@ const MOVIE_IDS = new Set([
   'yewendoch-guday',
   'balageru',
   'adisu-sew',
+  'kezkazaw-tornet',
 ]);
 
 function json(data, status = 200) {
