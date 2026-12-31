@@ -124,3 +124,8 @@
 
 
 
+
+/* Keep only the three cards around the active film visible; hide every other film card. */
+.hero-image-card{opacity:0}
+.hero-image-card[data-delta="-1"],.hero-image-card[data-delta="0"],.hero-image-card[data-delta="1"]{opacity:1}
+.hero-image-card.is-leaving{opacity:1!important}
